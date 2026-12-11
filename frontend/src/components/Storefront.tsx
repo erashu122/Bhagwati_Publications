@@ -28,7 +28,7 @@ export function BookCard({ book, add }: { book: Book; add: (id: string) => void 
       <p className="card-author">{book.author} <span aria-hidden="true">·</span> {book.format}</p>
       {book.readingPreview && <Link className="card-preview-link" to={path + '?preview=1'} aria-label={'Read a preview of ' + book.title}><BookOpen size={14} aria-hidden="true" /> Read preview</Link>}
       <div className="card-bottom">
-        {!canOrder(book) ? <span className="muted">{book.stock === 0 ? 'Out of stock' : 'Currently unavailable'}</span> : <>
+        {!canOrder(book) ? <span className="muted">{book.digitalFileMissing ? 'Digital edition unavailable' : book.stock === 0 ? 'Out of stock' : 'Currently unavailable'}</span> : <>
           <strong>{formatPrice(book.price)}</strong>
         </>}
         <div className="book-card-actions">

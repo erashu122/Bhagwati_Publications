@@ -58,7 +58,9 @@ async function listBooks(db: DatabaseExecutor, publishedOnly: boolean) {
     SELECT b.id, b.title, b.author, b.category_id AS "categoryId", c.name AS category, b.format, b.language,
            b.description, COALESCE(b.reading_preview, '') AS "readingPreview",
            COALESCE(b.reading_preview_kind, 'overview') AS "readingPreviewKind",
-           b.price, b.stock, b.published, b.featured, b.cover_title AS "coverTitle",
+           b.price, b.stock, b.published, b.featured,
+           (b.format = 'eBook' AND NOT EXISTS (SELECT 1 FROM ebook_files e WHERE e.book_id = b.id)) AS "digitalFileMissing",
+           b.cover_title AS "coverTitle",
            b.cover_subtitle AS "coverSubtitle", b.artwork, b.palette, b.revision, b.component_ids AS "componentIds",
            CASE WHEN bc.book_id IS NULL THEN b.cover_url
                 ELSE '/api/catalog/covers/' || b.id || '?v=' || b.revision END AS "coverImage"
@@ -75,6 +77,7 @@ async function listBooks(db: DatabaseExecutor, publishedOnly: boolean) {
     const stocks = members.flatMap(member => member?.stock == null ? [] : [member.stock]);
     return {
       ...book, stock: !available ? 0 : stocks.length ? Math.min(...stocks) : null,
+      digitalFileMissing: members.some(member => member?.digitalFileMissing),
       bundle: members.flatMap(member => member ? [{ id: member.id, title: member.title, format: member.format }] : [])
     };
   });
