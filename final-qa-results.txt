@@ -1,0 +1,523 @@
+BHAGWATI PUBLICATIONS — FINAL QA TEST CASES
+Local QA branch. PGlite disposable database. Razorpay and Resend are simulated.
+{"PASS": 53, "FAIL": 4, "NOT TESTED": 8}
+
+001 | PASS | Routes
+Test case: GET /
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+002 | PASS | Routes
+Test case: GET /books
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+003 | PASS | Routes
+Test case: GET /books/sundarkand
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+004 | PASS | Routes
+Test case: GET /author
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+005 | PASS | Routes
+Test case: GET /about
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+006 | PASS | Routes
+Test case: GET /contact
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+007 | PASS | Routes
+Test case: GET /cart
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+008 | PASS | Routes
+Test case: GET /checkout
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+009 | PASS | Routes
+Test case: GET /login
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+010 | PASS | Routes
+Test case: GET /register
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+011 | PASS | Routes
+Test case: GET /forgot-password
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+012 | PASS | Routes
+Test case: GET /account
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+013 | PASS | Routes
+Test case: GET /notifications
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+014 | PASS | Routes
+Test case: GET /publisher
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+015 | PASS | Routes
+Test case: GET /admin
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+016 | PASS | Routes
+Test case: GET /policies/shipping
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+017 | PASS | Routes
+Test case: GET /policies/returns
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+018 | PASS | Routes
+Test case: GET /policies/privacy
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+019 | PASS | Routes
+Test case: GET /robots.txt
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+020 | PASS | Routes
+Test case: GET /sitemap.xml
+Expected: HTTP 200
+Actual: HTTP 200
+Issue severity: None
+Affected file: backend/src/server.ts, frontend/src/App.tsx
+Recommended fix: None
+
+021 | PASS | SEO
+Test case: Unknown book route in the local production build
+Expected: HTTP 404 with app shell
+Actual: HTTP 404 with app shell
+Issue severity: None
+Affected file: backend/src/server.ts, vercel.json
+Recommended fix: None
+
+022 | PASS | Store API
+Test case: Catalog, portrait, cover and unknown API
+Expected: Seed data exists, portrait serves an image and unknown resources return 404
+Actual: Seed data exists, portrait serves an image and unknown resources return 404
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+023 | PASS | Authentication
+Test case: Registration, login, logout and cookie
+Expected: Validation, 409 duplicate, 401 wrong password and cleared session
+Actual: Validation, 409 duplicate, 401 wrong password and cleared session
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/security.ts
+Recommended fix: None
+
+024 | PASS | Security
+Test case: Every admin GET rejects unauthenticated users and customers
+Expected: 401 without a session, 403 with customer session, 200 with operator
+Actual: 401 without a session, 403 with customer session, 200 with operator
+Issue severity: None
+Affected file: backend/src/server.ts and admin routers
+Recommended fix: None
+
+025 | PASS | Security
+Test case: Mutation header and private account access
+Expected: Invalid mutation header returns 403, signed-out private endpoints return 401
+Actual: Invalid mutation header returns 403, signed-out private endpoints return 401
+Issue severity: None
+Affected file: backend/src/server.ts
+Recommended fix: None
+
+026 | PASS | Store API
+Test case: Profile, address and UPI preferences
+Expected: Valid changes persist, invalid address and UPI values are rejected
+Actual: Valid changes persist, invalid address and UPI values are rejected
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+027 | PASS | Store API
+Test case: Wishlist add, list, remove and account isolation
+Expected: Wishlist change applies only to the active account
+Actual: Wishlist change applies only to the active account
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+028 | PASS | Store API
+Test case: Category create, edit, duplicate, referential integrity and delete
+Expected: Duplicate and used category rejected, empty category deletes
+Actual: Duplicate and used category rejected, empty category deletes
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+029 | PASS | Store API
+Test case: Book draft, validated image, edit and publication
+Expected: Draft and its image are private; published record has saved price; stale revision rejected
+Actual: Draft and its image are private; published record has saved price; stale revision rejected
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+030 | PASS | Store API
+Test case: Bundle create and edit
+Expected: Bundle composition is stored and unavailable until digital component has a PDF
+Actual: Bundle composition is stored and unavailable until digital component has a PDF
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+031 | PASS | Store API
+Test case: Content and author profile CRUD
+Expected: Admin updates are visible in the public catalog
+Actual: Admin updates are visible in the public catalog
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+032 | PASS | Store API
+Test case: Gallery validation, upload, draft access, publication and delete
+Expected: Draft is private, published image is public, delete removes it
+Actual: Draft is private, published image is public, delete removes it
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+033 | PASS | Store API
+Test case: Book sales links
+Expected: Reject HTTP and return validated HTTPS public records
+Actual: Reject HTTP and return validated HTTPS public records
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+034 | PASS | Store API
+Test case: Contact, bulk validation, notification read and email routing
+Expected: Valid enquiry persists and fixtures acknowledge email; unread count clears
+Actual: Valid enquiry persists and fixtures acknowledge email; unread count clears
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+035 | PASS | Commerce
+Test case: Missing PDF blocks standalone and bundle checkout
+Expected: HTTP 409 and no purchase for both before upload
+Actual: HTTP 409 and no purchase for both before upload
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+036 | PASS | Commerce
+Test case: Upload PDF and restore purchase availability
+Expected: Invalid PDF rejected; valid fixture clears digital availability flag
+Actual: Invalid PDF rejected; valid fixture clears digital availability flag
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+037 | PASS | Commerce
+Test case: Server-side COD totals, coupons, idempotency and ownership
+Expected: Wrong total/coupon rejected, 10% discount + Rs 20 shipping, one order and one stock movement
+Actual: Wrong total/coupon rejected, 10% discount + Rs 20 shipping, one order and one stock movement
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+038 | PASS | Commerce
+Test case: COD shipment and collection
+Expected: Confirmed → shipped → paid → completed; completion before collection rejected
+Actual: Confirmed → shipped → paid → completed; completion before collection rejected
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+039 | PASS | Commerce
+Test case: Payment capture, signature, amount and replay
+Expected: Unsigned and wrong-amount events rejected; exact capture confirms once
+Actual: Unsigned and wrong-amount events rejected; exact capture confirms once
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+040 | PASS | Commerce
+Test case: Paid eBook download and review moderation
+Expected: Only the buyer can download and review; draft review remains private until approved
+Actual: Only the buyer can download and review; draft review remains private until approved
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+041 | PASS | Commerce
+Test case: Pre-fulfillment full refund and replay
+Expected: Refund cancels order, restores tracked stock once and removes entitlement
+Actual: Refund cancels order, restores tracked stock once and removes entitlement
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+042 | PASS | Commerce
+Test case: Abandoned and expired payment links
+Expected: Cancellation and signed expiration release tracked stock exactly once
+Actual: Cancellation and signed expiration release tracked stock exactly once
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+043 | PASS | Commerce
+Test case: Legacy manual order verification and payment-link close
+Expected: Submitted order can confirm and open then close an unpaid link
+Actual: Submitted order can confirm and open then close an unpaid link
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+044 | PASS | Commerce
+Test case: Last tracked copy with competing checkout accounts
+Expected: One buyer receives 201, the other 409, with stock zero
+Actual: One buyer receives 201, the other 409, with stock zero
+Issue severity: None
+Affected file: backend/src/server.ts, backend/src/payments.ts, shared/store.ts
+Recommended fix: None
+
+045 | PASS | Authentication
+Test case: Admin reset validates, revokes the old session and refuses reuse
+Expected: Fixture mail delivers code, code is single-use, old login and session fail, new password works
+Actual: Fixture mail delivers code, code is single-use, old login and session fail, new password works
+Issue severity: None
+Affected file: backend/src/admin-recovery.ts, backend/src/server.ts
+Recommended fix: None
+
+046 | PASS | Security
+Test case: Shared local sign-in rate limit
+Expected: Excess authentication attempts return HTTP 429
+Actual: Excess authentication attempts return HTTP 429
+Issue severity: None
+Affected file: backend/src/server.ts
+Recommended fix: None
+
+047 | PASS | Store API
+Test case: PGlite reopen after graceful server shutdown
+Expected: Catalog and fixture records persist across restart
+Actual: Catalog and fixture records persist across restart
+Issue severity: None
+Affected file: backend/src/server.ts and router for endpoint
+Recommended fix: None
+
+048 | PASS | Browser
+Test case: Chrome storefront routes and widths
+Expected: Sampled public pages hydrate, no horizontal scroll on Home or Books at 390, 768, 1024 or 1440 CSS px, no unexpected console or HTTP errors
+Actual: Widths passed, mobile menu expanded, route headings loaded, preview URL opened, cart persisted, and contact, registration, COD checkout and sign-in forms submitted without unexpected console/HTTP errors.
+Issue severity: None
+Affected file: frontend/src/App.tsx, frontend/src/styles.css, frontend/src/pages
+Recommended fix: None
+
+049 | PASS | Browser
+Test case: Edge storefront routes and widths
+Expected: Sampled public pages hydrate, no horizontal scroll on Home or Books at 390, 768, 1024 or 1440 CSS px, no unexpected console or HTTP errors
+Actual: Widths passed, mobile menu expanded, route headings loaded, preview URL opened, cart persisted, and contact, registration, COD checkout and sign-in forms submitted without unexpected console/HTTP errors.
+Issue severity: None
+Affected file: frontend/src/App.tsx, frontend/src/styles.css, frontend/src/pages
+Recommended fix: None
+
+050 | NOT TESTED | Deployment
+Test case: Real Razorpay sandbox checkout and refund
+Expected: Razorpay test-mode browser, signed provider webhook, and refund end to end
+Actual: Local simulated provider only. No Razorpay test credentials or public staging webhook supplied.
+Issue severity: High
+Affected file: backend/src/payments.ts
+Recommended fix: Provide test keys and webhook secret in an isolated staging environment.
+
+051 | NOT TESTED | Deployment
+Test case: Production live financial operation
+Expected: Approved staging coverage before production activation
+Actual: No live payment, registration, or data writes were performed.
+Issue severity: High
+Affected file: vercel.json, backend/src/payments.ts
+Recommended fix: Complete staged provider verification before enabling online checkout.
+
+052 | FAIL | Deployment
+Test case: Server-rendered product metadata and production soft 404
+Expected: Per-product metadata and HTTP 404 from deployed Vercel routing
+Actual: The local built route returned HTTP 404. The live Vercel missing-book URL returned HTTP 200. Product metadata was not remeasured in this run.
+Issue severity: Medium
+Affected file: vercel.json, frontend/src/App.tsx
+Recommended fix: Validate a dedicated Vercel product route on staging and add initial product metadata.
+
+053 | NOT TESTED | Database
+Test case: PostgreSQL migration replay, backup and concurrency
+Expected: Existing data retained, rollback rehearsed and locking verified
+Actual: PGlite only. No isolated PostgreSQL connection or backup fixture supplied.
+Issue severity: High
+Affected file: backend/src/database.ts, backend/src/import-data.ts
+Recommended fix: Run the same contracts and a rollback rehearsal on a staging PostgreSQL copy.
+
+054 | FAIL | Authentication
+Test case: Customer email verification and password reset
+Expected: Customers verify email ownership and can reset a lost password
+Actual: Registration immediately creates a session. Recovery is admin-only.
+Issue severity: High
+Affected file: backend/src/server.ts, frontend/src/pages/Account.tsx
+Recommended fix: Implement and verify customer verification and recovery.
+
+055 | NOT TESTED | Author
+Test case: Author account, manuscript and royalty workflows
+Expected: Author self-service if accepted by the business
+Actual: Only admin-managed author profile and gallery exist.
+Issue severity: Medium
+Affected file: frontend/src/pages/Author.tsx, backend/src/author-gallery.ts
+Recommended fix: Confirm manuscript intake and the publishing process before building the workflow.
+
+056 | FAIL | Access control
+Test case: Granular staff roles, MFA and audit events
+Expected: Staff capabilities scoped, admin actions attributable
+Actual: Single operator flag. No granular staff-management or audit-log module.
+Issue severity: High
+Affected file: backend/src/security.ts, backend/src/database.ts
+Recommended fix: Add named staff roles, operator MFA and activity history.
+
+057 | NOT TESTED | Email
+Test case: Real Resend delivery
+Expected: Recovery and enquiry emails received in a staging mailbox
+Actual: Provider response simulated. Local one-time code lifecycle is tested separately.
+Issue severity: High
+Affected file: backend/src/admin-recovery.ts, backend/src/enquiry-email.ts
+Recommended fix: Verify with a staging mailbox, then test expiry, replay and session invalidation.
+
+058 | NOT TESTED | Coverage
+Test case: Exhaustive button and form interaction, device/browser matrix and accessibility
+Expected: All admin and customer states plus Firefox, Safari, actual mobile devices and keyboard/screen-reader coverage
+Actual: Representative browser controls and API scenarios exercised. Full interactive coverage, third-party links and Firefox/Safari/device checks remain open.
+Issue severity: Medium
+Affected file: frontend/src/pages, frontend/src/components, frontend/src/styles.css
+Recommended fix: Complete route and state matrix on supported devices and browsers.
+
+059 | NOT TESTED | Commerce
+Test case: Remaining transition branches and provider reconciliation
+Expected: Legacy/manual orders, linked cancel/expiry reconciliation, shipped/completed refunds, partial refund and timeout/retry
+Actual: Selected COD and simulated online transitions exercised. Broader combinations and permanent reconciliation remain unverified.
+Issue severity: High
+Affected file: backend/src/payments.ts, shared/store.ts
+Recommended fix: Add fixtures for each state and verify the hosted provider.
+
+060 | NOT TESTED | Security
+Test case: Full security assessment and dependency review
+Expected: Dependency, deployment, upload and permission review completed
+Actual: Representative authorization and mutation boundaries tested. Full review outside these runtime checks remains open.
+Issue severity: High
+Affected file: package-lock.json, backend/src/security.ts, vercel.json
+Recommended fix: Run the dependency audit and production security baseline before release.
+
+061 | PASS | Build
+Test case: TypeScript workspace checks
+Expected: npm run check exits 0
+Actual: Frontend and backend tsc checks passed.
+Issue severity: None
+Affected file: package.json, frontend/tsconfig.json, backend/tsconfig.json
+Recommended fix: None
+
+062 | PASS | Build
+Test case: Production build
+Expected: npm run build exits 0
+Actual: Both workspaces built. Vite emitted non-blocking React Router use-client bundler warnings.
+Issue severity: None
+Affected file: package.json, frontend/vite.config.ts
+Recommended fix: None
+
+063 | PASS | Security
+Test case: Production npm advisory scan
+Expected: No advisories for locked runtime dependencies
+Actual: npm audit --omit=dev returned 0 known advisories.
+Issue severity: None
+Affected file: package-lock.json
+Recommended fix: None
+
+064 | PASS | Deployment
+Test case: Public Vercel endpoint smoke check
+Expected: Public homepage, Books, catalog, sitemap and robots HTTP 200
+Actual: All five public endpoints returned HTTP 200. Requests were read-only.
+Issue severity: None
+Affected file: vercel.json, api/index.ts
+Recommended fix: None
+
+065 | FAIL | Deployment
+Test case: Live online payment availability
+Expected: Online checkout available after provider and webhook validation
+Actual: Public payment configuration returned enabled=false and shippingFee=20.
+Issue severity: High
+Affected file: backend/src/payments.ts, vercel.json
+Recommended fix: Verify Razorpay in staging and confirm all production gateway settings before activation.

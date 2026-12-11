@@ -30,13 +30,14 @@ export type Book = BookDetails & {
   featured: boolean;
   published: boolean;
   revision: number;
+  digitalFileMissing?: boolean;
   bundle?: { id: string; title: string; format: string }[];
 };
 
 export type Category = { id: number; name: string; description: string; revision: number };
 
 export function canOrder(book: Book | undefined): book is Book & { price: number } {
-  return Boolean(book?.published && book.price !== null && book.stock !== 0);
+  return Boolean(book?.published && book.price !== null && book.stock !== 0 && !book.digitalFileMissing);
 }
 
 export function needsDelivery(book: Book) {

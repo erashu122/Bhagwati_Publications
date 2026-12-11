@@ -71,17 +71,18 @@ export function Home({ add }: { add: (id: string) => void }) {
       </div>
       <div className="book-grid">
         {books.map(book => <BookCard key={book.id} book={book} add={add} />)}
-        {showSaraswatPreview && <article className="book-card">
-          <div className="card-cover stage-sand"><img className="book-cover cover-photo cover-supplied" src="/covers/saraswat-brahman.jpg" alt="" loading="lazy" /></div>
-          <div className="book-info">
-            <p className="eyebrow">Hindi Literature</p>
-            <h3 lang="hi">सारस्वत ब्राह्मणः — सरस्वती से सभ्यता तक</h3>
-            <p className="card-author" lang="hi">डॉ. एस. बी. सारस्वत</p>
-            <p>Listing details pending</p>
-          </div>
-        </article>}
       </div>
     </section>
+    {showSaraswatPreview && <section className="container section" aria-labelledby="publishing-update">
+      <h2 id="publishing-update">Publishing update</h2>
+      <article className="form-panel">
+        <img src="/covers/saraswat-brahman.jpg" width={120} alt="" loading="lazy" />
+        <h3 lang="hi">सारस्वत ब्राह्मणः — सरस्वती से सभ्यता तक</h3>
+        <p className="card-author" lang="hi">डॉ. एस. बी. सारस्वत</p>
+        <p>Catalog listing pending.</p>
+        <Link className="text-link" to="/contact">Ask about this title</Link>
+      </article>
+    </section>}
     {categories.length > 0 && <section className="category-section section">
       <div className="container">
         <div className="section-heading"><div><p className="eyebrow"><span className="diamond" /> BY INTEREST</p><h2>Browse by category</h2></div></div>
