@@ -278,6 +278,25 @@ async function main() {
       assert.equal(data.content.heroTitle, 'QA Storefront');
       assert.equal(data.content.authorName, 'QA Author Profile');
     });
+    await short('Sale dates and external-only book links', 'Operator can configure the homepage and only valid dates and HTTPS book URLs are stored', async () => {
+      const { revision, content } = await catalogAdmin();
+      const starts = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      const ends = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+      const externalBooks = 'QA External Title | QA Publisher | https://publisher.example.test/books/qa-title';
+      const next = { ...content, saleTitle: 'QA Upcoming Sale', saleStarts: starts, saleEnds: ends, saleDetails: 'Fixture sale', externalBooks };
+      await patch('/publisher/catalog/content', 403, buyer, { revision, content: next });
+      await patch('/publisher/catalog/content', 400, admin, { revision, content: { ...next, saleStarts: '2027-02-30' } });
+      await patch('/publisher/catalog/content', 400, admin, { revision, content: { ...next, saleEnds: '2000-01-01' } });
+      await patch('/publisher/catalog/content', 400, admin, { revision, content: { ...next, externalBooks: 'Title | Publisher | javascript:alert(1)' } });
+      await patch('/publisher/catalog/content', 200, admin, { revision, content: next });
+      const legacy = { ...content };
+      for (const key of ['saleTitle', 'saleStarts', 'saleEnds', 'saleDetails', 'externalBooks']) delete legacy[key];
+      await patch('/publisher/catalog/content', 200, admin, { revision: revision + 1, content: legacy });
+      const data = await catalog();
+      assert.equal(data.content.saleStarts, starts);
+      assert.equal(data.content.externalBooks, externalBooks);
+      assert.ok(!data.books.some(book => book.title === 'QA External Title'));
+    });
     await short('Gallery validation, upload, draft access, publication and delete', 'Draft is private, published image is public, delete removes it', async () => {
       const form = { title: 'QA Launch', caption: '', revealedBy: '', kind: 'launch', eventDate: '', published: false };
       const id = (await mutate('/publisher/author-gallery', 200, admin, form)).data.id;
@@ -589,6 +608,11 @@ async function browserQA({ executable, base, temp, browser, book }) {
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'Catalog overflows at ' + width);
     }
     await go('/', 'Boolean(document.querySelector("#publishing-update"))');
+    assert.equal(await evaluate('document.querySelector("#upcoming-sales h2").textContent'), 'QA Upcoming Sale');
+    assert.equal(await evaluate('document.querySelector("#upcoming-sales .eyebrow").textContent'), 'Upcoming sales');
+    assert.equal(await evaluate('document.querySelector("#external-books li a").href'), 'https://publisher.example.test/books/qa-title');
+    assert.equal(await evaluate('document.querySelector("#external-books button") === null'), true);
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".footer a")).some(link => link.getAttribute("href") === "/author#author-gallery")'), true, "Footer links directly to the gallery");
     assert.equal(await evaluate('!document.querySelector("#home-books").textContent.includes("Catalog listing pending")'), true);
     await go('/books?q=' + encodeURIComponent(book.title.split(' ')[0]) + '&sort=price-asc', 'Boolean(document.querySelector(".catalog .book-card"))');
     await go('/books/' + book.id + '?preview=1', 'Boolean(document.querySelector(".detail h1"))');

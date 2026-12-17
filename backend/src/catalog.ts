@@ -4,7 +4,7 @@ import express from 'express';
 import type { Request, RequestHandler } from 'express';
 import { bookArtworks, bookFormats, bookPalettes, canOrder, readingPreviewKinds, readingPreviewMaxLength } from '../../shared/books.ts';
 import type { Book, Category } from '../../shared/books.ts';
-import { contentFields } from '../../shared/content.ts';
+import { contentFields, defaultContent, isStoreDate, parseExternalBooks, promotionFields } from '../../shared/content.ts';
 import type { ContentRecord, StoreContent } from '../../shared/content.ts';
 import { field, record, RequestError } from './validation.ts';
 import { notifyBook } from './customer-features.ts';
@@ -94,7 +94,7 @@ async function snapshot(db: StoreDatabase, publishedOnly: boolean) {
         FROM store_content s LEFT JOIN author_portrait p USING (singleton)
        WHERE s.singleton
     `);
-    return { books, categories, ...content };
+    return { books, categories, ...content, content: { ...defaultContent, ...content.content } };
   });
 }
 
@@ -109,7 +109,16 @@ async function saveContent(db: StoreDatabase, revision: number, values: Partial<
     );
     if (current.revision !== revision) throw stale();
 
-    const content = { ...current.content, ...values };
+    const content = { ...defaultContent, ...current.content, ...values };
+    if ((content.saleStarts && !isStoreDate(content.saleStarts)) || (content.saleEnds && !isStoreDate(content.saleEnds))) {
+      throw new RequestError(400, 'Enter valid sale dates.');
+    }
+    if (content.saleStarts && content.saleEnds && content.saleEnds < content.saleStarts) {
+      throw new RequestError(400, 'The sale end date must be on or after the start date.');
+    }
+    if (!parseExternalBooks(content.externalBooks)) {
+      throw new RequestError(400, 'Enter up to 12 different books as Book title | Publisher | HTTPS link, one per line.');
+    }
     if (content.authorName !== current.content.authorName) {
       await tx.query(`
         UPDATE books SET author=$1, revision=revision+1, updated_at=NOW()
@@ -320,9 +329,14 @@ export function catalogRouter(db: StoreDatabase, requireOperator: (request: Requ
   router.patch('/publisher/catalog/content', async (request, response) => {
     const body = record(request.body);
     const values = record(body.content);
-    const content = Object.fromEntries(contentFields.map(({ key, label, max }) => [
-      key, key === 'announcement' || key === 'heroAccent' ? optionalText(values[key], label, max) : field(values[key], label, max)
-    ]));
+    const content: Partial<StoreContent> = {};
+    for (const { key, label, max } of contentFields) {
+      const promotion = promotionFields.some(item => item.key === key);
+      if (promotion && values[key] === undefined) continue;
+      content[key] = promotion || key === 'announcement' || key === 'heroAccent'
+        ? optionalText(values[key], label, max)
+        : field(values[key], label, max);
+    }
     response.json(await saveContent(db, positiveInteger(body.revision, 'revision'), content));
   });
 

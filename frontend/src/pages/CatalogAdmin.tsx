@@ -4,7 +4,7 @@ import { Archive, BookOpen, CirclePlus, FileImage, Pencil, RotateCcw, Search, Ta
 import { Link } from 'react-router-dom';
 import { bookArtworks, bookFormats, bookPalettes, formatPrice, readingPreviewKinds, readingPreviewMaxLength } from '../../../shared/books';
 import type { Book, Category } from '../../../shared/books';
-import { contentFields, matchesAuthor } from '../../../shared/content';
+import { contentFields, matchesAuthor, promotionFields } from '../../../shared/content';
 import { errorMessage, storeRequest } from '../account';
 import { useCatalog } from '../catalog';
 import type { CatalogData } from '../catalog';
@@ -206,7 +206,8 @@ function ContentPanel({ data, save, busy }: { data: CatalogData; save: Save; bus
   const groups = [
     { name: 'Homepage', fields: contentFields.slice(0, 4) },
     { name: 'About and contact', fields: contentFields.slice(6, 9) },
-    { name: 'Store policies', fields: contentFields.slice(9) }
+    { name: 'Store policies', fields: contentFields.slice(9, 12) },
+    { name: 'Upcoming sales and external books', fields: promotionFields }
   ];
   return <form key={data.revision} className="form-panel admin-editor" onSubmit={event => {
     event.preventDefault();
@@ -216,12 +217,16 @@ function ContentPanel({ data, save, busy }: { data: CatalogData; save: Save; bus
   }}>
     <h2>Store content</h2><p className="small-note">Changes appear on the storefront as soon as you save.</p>
     {groups.map(group => <fieldset className="admin-content-group" key={group.name}>
-      <legend>{group.name}</legend><div className="form-grid">{group.fields.map(({ key, label, max }) =>
-        <label className={'field' + (max > 200 ? ' field-wide' : '')} key={key}>{label}
-          {max > 200 ? <textarea name={key} maxLength={max} rows={max > 500 ? 4 : 2} defaultValue={data.content[key]} required />
-            : <input name={key} maxLength={max} defaultValue={data.content[key]} required={key !== 'announcement' && key !== 'heroAccent'} />}
-        </label>
-      )}</div>
+      <legend>{group.name}</legend><div className="form-grid">{group.fields.map(definition => {
+        const { key, label, max } = definition;
+        const required = key !== 'announcement' && key !== 'heroAccent' && !promotionFields.some(item => item.key === key);
+        return <label className={'field' + (max > 200 ? ' field-wide' : '')} key={key}>{label}
+          {max > 200 ? <textarea name={key} maxLength={max} rows={max > 500 ? 4 : 2} defaultValue={data.content[key]} required={required} />
+            : <input type={'inputType' in definition ? definition.inputType : 'text'} name={key} maxLength={max} defaultValue={data.content[key]} required={required} />}
+          {key === 'saleTitle' && <small>Leave blank to hide the sale. Set any discount separately under Coupons.</small>}
+          {key === 'externalBooks' && <small>One book per line in this format. Book title | Publisher | HTTPS product link. Keep store listings unpublished for titles sold exclusively elsewhere.</small>}
+        </label>;
+      })}</div>
     </fieldset>)}
     <button className="button primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save store content'}</button>
   </form>;
