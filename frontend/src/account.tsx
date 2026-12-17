@@ -81,9 +81,17 @@ export function AccountLoading() {
 export function RequireAccount({ children, checkout = false, operator = false }: { children: ReactNode; checkout?: boolean; operator?: boolean }) {
   const { customer, loading, error } = useAccount();
   const location = useLocation();
-  const tab = location.pathname === '/account' && new URLSearchParams(location.search).get('tab');
+  const tab = new URLSearchParams(location.search).get('tab');
   if (loading || error) return <AccountLoading />;
-  if (!customer) return <Navigate replace to={checkout ? '/register?next=checkout' : operator ? '/login?next=admin' : tab ? '/login?tab=' + encodeURIComponent(tab) : '/login'} />;
+  if (!customer) {
+    if (checkout) return <Navigate replace to="/register?next=checkout" />;
+    if (operator) {
+      const params = new URLSearchParams({ next: 'admin' });
+      if (tab) params.set('adminTab', tab);
+      return <Navigate replace to={'/login?' + params} />;
+    }
+    return <Navigate replace to={location.pathname === '/account' && tab ? '/login?tab=' + encodeURIComponent(tab) : '/login'} />;
+  }
   if (operator && !customer.operator) return <div className="container section"><div className="empty-panel">
     <h1>Publisher access required</h1><Link className="button primary" to="/account">My account</Link>
   </div></div>;

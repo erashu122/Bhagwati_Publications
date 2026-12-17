@@ -675,6 +675,13 @@ async function browserQA({ executable, base, temp, browser, book }) {
     });
     await go('/admin', 'document.querySelector("h1")?.textContent === "Publisher access required"');
     await go('/books/qa-no-such-product', 'document.querySelector("h1")?.textContent === "Book not found"');
+    await go('/account', 'Boolean(document.querySelector(".dashboard-logout"))');
+    await evaluate('document.querySelector(".dashboard-logout").click()');
+    await waitFor(() => evaluate('location.pathname === "/login"'));
+    await call('Page.navigate', { url: base + '/admin?tab=content' });
+    await waitFor(() => evaluate('location.pathname === "/login" && new URLSearchParams(location.search).get("adminTab") === "content" && Boolean(document.querySelector("input[name=password]"))'));
+    assert.equal(await formSubmit('form:has(input[name=password])', { email: 'admin', password: 'New-Fixture-Password2!' }), true);
+    await waitFor(() => evaluate('location.pathname === "/admin" && location.search === "?tab=content" && Boolean(document.querySelector("textarea[name=externalBooks]"))'));
     assert.deepEqual(errors, [], 'Unexpected browser console or HTTP errors');
     return 'Widths passed, mobile menu expanded, route headings loaded, preview URL opened, cart persisted, and contact, registration, COD checkout and sign-in forms submitted without unexpected console/HTTP errors.';
   } finally {

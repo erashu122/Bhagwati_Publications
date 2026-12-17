@@ -45,11 +45,13 @@ export function SignIn({ register }: { register: boolean }) {
   const [busy, setBusy] = useState(false);
   const fromCheckout = params.get('next') === 'checkout';
   const fromAdmin = params.get('next') === 'admin';
+  const adminTab = fromAdmin ? params.get('adminTab') : null;
   const fromNotifications = params.get('next') === 'notifications';
   const nextTab = accountTabs.find(tab => tab.id === params.get('tab'))?.id;
   const authSwitchQuery = fromCheckout ? '?next=checkout' : fromNotifications ? '?next=notifications' : nextTab ? '?tab=' + nextTab : '';
   const destination = (account: Customer) => fromCheckout ? '/account?next=checkout'
-    : fromNotifications ? '/notifications' : nextTab ? '/account?tab=' + nextTab : account.operator ? '/admin' : '/account';
+    : fromNotifications ? '/notifications' : nextTab ? '/account?tab=' + nextTab
+    : account.operator ? '/admin' + (adminTab ? '?tab=' + encodeURIComponent(adminTab) : '') : '/account';
 
   if (loading || sessionError) return <AccountLoading />;
   if (customer) return <Navigate replace to={destination(customer)} />;
