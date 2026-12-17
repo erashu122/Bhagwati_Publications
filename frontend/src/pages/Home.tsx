@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { ArrowDownRight, ArrowRight, BookOpen, BriefcaseBusiness, Cpu, Feather, Languages, Lightbulb, Search, UserRound } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { parseExternalBooks, saleStatus } from '../../../shared/content';
 import { BookCover } from '../components/BookCover';
 import { PublisherLogo } from '../components/PublisherLogo';
 import { AuthorGallery } from '../components/AuthorGallery';
@@ -8,6 +10,7 @@ import { useCatalog } from '../catalog';
 import { AuthorPortrait } from '../components/AuthorPortrait';
 
 const categoryIcons = [BriefcaseBusiness, Lightbulb, Cpu, Feather];
+const saleDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
 
 function HeroDecoration() {
   return <svg className="hero-engraving" viewBox="0 0 540 430" fill="none" aria-hidden="true">
@@ -28,6 +31,15 @@ function HeroDecoration() {
 export function Home({ add }: { add: (id: string) => void }) {
   const { books, categories, content, authorPhoto } = useCatalog();
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  const sale = saleStatus(content);
+  const external = parseExternalBooks(content.externalBooks ?? '') ?? [];
+
+  useEffect(() => {
+    if (hash !== '#upcoming-sales' && hash !== '#external-books') return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash, sale, external.length]);
   const showSaraswatPreview = !books.some(book => book.title.includes('सारस्वत ब्राह्मण'));
   const [first, second] = books;
   return <>
@@ -61,9 +73,21 @@ export function Home({ add }: { add: (id: string) => void }) {
       <div className="container benefits-grid">
         <a href="#home-books"><BookOpen aria-hidden="true" /><span><strong>Explore the collection</strong><small>Print and digital editions</small></span></a>
         <Link to="/books?q=Hindi"><Languages aria-hidden="true" /><span><strong>Hindi books</strong><small>Read in Hindi</small></span></Link>
-        <Link to="/author"><UserRound aria-hidden="true" /><span><strong>Meet the author</strong><small>Discover their books</small></span></Link>
+        <Link to="/author#author-gallery"><UserRound aria-hidden="true" /><span><strong>Author gallery</strong><small>Book launches and events</small></span></Link>
       </div>
     </nav>
+    {sale && <section className="container section" id="upcoming-sales" aria-labelledby="sale-heading">
+      <div className="form-panel sale-panel">
+        <div className="feature-stack">
+          <p className="eyebrow">{sale === 'upcoming' ? 'Upcoming sales' : 'Current sale'}</p>
+          <h2 id="sale-heading">{content.saleTitle}</h2>
+          {content.saleDetails && <p className="gallery-caption">{content.saleDetails}</p>}
+          {content.saleStarts && <p>Starts <time dateTime={content.saleStarts}>{saleDate.format(new Date(content.saleStarts))}</time></p>}
+          {content.saleEnds && <p>Ends <time dateTime={content.saleEnds}>{saleDate.format(new Date(content.saleEnds))}</time></p>}
+        </div>
+        <Link className="button secondary" to="/books">Browse books <ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
+    </section>}
     <section className="container section featured" id="home-books">
       <div className="section-heading">
         <div><p className="eyebrow"><span className="diamond" /> PRINT AND DIGITAL EDITIONS</p><h2>All books</h2></div>
@@ -71,17 +95,31 @@ export function Home({ add }: { add: (id: string) => void }) {
       </div>
       <div className="book-grid">
         {books.map(book => <BookCard key={book.id} book={book} add={add} />)}
-        {showSaraswatPreview && <article className="book-card">
-          <div className="card-cover stage-sand"><img className="book-cover cover-photo cover-supplied" src="/covers/saraswat-brahman.jpg" alt="" loading="lazy" /></div>
-          <div className="book-info">
-            <p className="eyebrow">Hindi Literature</p>
-            <h3 lang="hi">सारस्वत ब्राह्मणः — सरस्वती से सभ्यता तक</h3>
-            <p className="card-author" lang="hi">डॉ. एस. बी. सारस्वत</p>
-            <p>Listing details pending</p>
-          </div>
-        </article>}
       </div>
     </section>
+    {external.length > 0 && <section className="container section" id="external-books" aria-labelledby="external-books-heading">
+      <div className="section-heading"><div>
+        <h2 id="external-books-heading">Books from other publishers</h2>
+        <p>Open the publisher or seller’s page for availability and orders.</p>
+      </div></div>
+      <ul className="external-book-links">{external.map(book => <li key={book.title + '|' + book.url}>
+        <a className="category-card" href={book.url}>
+          <h3>{book.title}</h3>
+          <p>{book.publisher}</p>
+          <span className="text-link">View book <ArrowRight size={16} aria-hidden="true" /></span>
+        </a>
+      </li>)}</ul>
+    </section>}
+    {showSaraswatPreview && <section className="container section" aria-labelledby="publishing-update">
+      <h2 id="publishing-update">Publishing update</h2>
+      <article className="form-panel">
+        <img src="/covers/saraswat-brahman.jpg" width={120} alt="" loading="lazy" />
+        <h3 lang="hi">सारस्वत ब्राह्मणः — सरस्वती से सभ्यता तक</h3>
+        <p className="card-author" lang="hi">डॉ. एस. बी. सारस्वत</p>
+        <p>Catalog listing pending.</p>
+        <Link className="text-link" to="/contact">Ask about this title</Link>
+      </article>
+    </section>}
     {categories.length > 0 && <section className="category-section section">
       <div className="container">
         <div className="section-heading"><div><p className="eyebrow"><span className="diamond" /> BY INTEREST</p><h2>Browse by category</h2></div></div>

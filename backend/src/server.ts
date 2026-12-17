@@ -307,7 +307,8 @@ api.post('/orders', async (request, response) => {
     }
 
     const { rows } = await tx.query<Book & { componentIds: string[] | null }>(
-      `SELECT id, title, format, price, stock, published, revision, component_ids AS "componentIds"
+      `SELECT id, title, format, price, stock, published, revision, component_ids AS "componentIds",
+              (format = 'eBook' AND NOT EXISTS (SELECT 1 FROM ebook_files e WHERE e.book_id = books.id)) AS "digitalFileMissing"
          FROM books WHERE id = ANY($1::text[])
            OR id IN (SELECT unnest(component_ids) FROM books WHERE id = ANY($1::text[]))
         ORDER BY id FOR UPDATE`,
@@ -317,6 +318,7 @@ api.post('/orders', async (request, response) => {
     const quote = body.quote === undefined ? {} : record(body.quote);
     const lines = entries.map<OrderLine>(([id, quantity]) => {
       const book = books.get(id);
+      if (book?.digitalFileMissing) throw new RequestError(409, 'An eBook in your bag is not available for download yet.');
       if (!canOrder(book) || (book.stock !== null && quantity > book.stock)) {
         throw new RequestError(409, 'Availability has changed. Review the quantities in your bag and try again.');
       }
@@ -325,6 +327,7 @@ api.post('/orders', async (request, response) => {
         if (!book.componentIds || book.componentIds.length < 2) throw new RequestError(409, 'This bundle is unavailable.');
         book.bundle = book.componentIds.map(componentId => {
           const member = books.get(componentId);
+          if (member?.digitalFileMissing) throw new RequestError(409, 'An eBook in this bundle is not available for download yet.');
           if (!canOrder(member) || member.format === 'Bundle') throw new RequestError(409, 'A book in this bundle is unavailable.');
           return { id: member.id, title: member.title, format: member.format };
         });
@@ -560,9 +563,13 @@ if (!onVercel) {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(distribution));
-    app.get([...Object.keys(publicPages), '/books/:id', '/cart', '/checkout', '/login', '/register',
+    app.get('/books/:id', async (request, response) => {
+      const { rows } = await db.query('SELECT 1 FROM books WHERE id = $1 AND published', [request.params.id]);
+      response.status(rows.length ? 200 : 404).sendFile('index.html', { root: distribution });
+    });
+    app.get([...Object.keys(publicPages), '/cart', '/checkout', '/login', '/register',
       '/forgot-password', '/account', '/notifications', '/publisher', '/admin'],
-    (_request, response) => response.sendFile(resolve(distribution, 'index.html')));
+    (_request, response) => response.sendFile('index.html', { root: distribution }));
   }
 
   const port = Number(process.env.PORT || (development ? 5173 : 4000));

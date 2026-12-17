@@ -126,7 +126,7 @@ export function BookDetails({ add }: AddBook) {
         </ul></section>}
         {preview && <button className="button secondary preview-jump" type="button" onClick={openPreview}><BookOpen size={17} aria-hidden="true" /> Read a preview</button>}
         <dl className="book-facts"><div><dt>Format</dt><dd>{book.format}</dd></div><div><dt>Language</dt><dd>{book.language}</dd></div></dl>
-        {!canOrder(book) ? <p className="availability">{book.stock === 0 ? 'Out of stock' : 'Currently unavailable'}</p> : <div className="purchase">
+        {!canOrder(book) ? <p className="availability">{book.digitalFileMissing ? 'Digital edition unavailable' : book.stock === 0 ? 'Out of stock' : 'Currently unavailable'}</p> : <div className="purchase">
           <div><strong>{formatPrice(book.price)}</strong><small>Listed price</small></div>
           <button type="button" className="button primary" onClick={() => add(book.id)}><ShoppingBag size={18} aria-hidden="true" /> Add to bag</button>
         </div>}

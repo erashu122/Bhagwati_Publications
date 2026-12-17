@@ -9,12 +9,13 @@ const publishers: Record<string, { publisher: string; publisherUrl: string }> = 
   'construction-arbitration': { publisher: 'Taxmann', publisherUrl: 'https://www.taxmann.com/' }
 };
 export function BookChannels({ id, title }: { id: string; title: string }) {
-  const [channel, setChannel] = useState<BookChannel>();
+  const [channels, setChannels] = useState<BookChannel[]>([]);
   useEffect(() => {
     let active = true;
-    storeRequest<{ channels: BookChannel[] }>('/book-channels').then(data => { if (active) setChannel(data.channels.find(c => c.bookId === id)); }).catch(() => {});
+    storeRequest<{ channels: BookChannel[] }>('/book-channels').then(data => { if (active) setChannels(data.channels); }).catch(() => {});
     return () => { active = false; };
-  }, [id]);
+  }, []);
+  const channel = channels.find(item => item.bookId === id);
   const publisher = channel ?? publishers[id];
   const amazon = channel?.amazonUrl;
   return <section className="feature-stack buying-options" aria-label="Other buying options">

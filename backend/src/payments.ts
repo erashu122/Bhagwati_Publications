@@ -7,7 +7,9 @@ import type { DatabaseExecutor, StoreDatabase } from './database-driver.ts';
 import { notifyOrder } from './customer-features.ts';
 import { record, RequestError, uuidField } from './validation.ts';
 
+type StockReservation = { id: string; quantity: number }[];
 type PaymentOrder = Pick<Order, 'id' | 'status' | 'finalTotal' | 'paidAt' | 'paymentLinkId' | 'refundedAt' | 'paymentMethod'> & {
+  reserved: StockReservation | null;
   customerId: string; attempt: number | null; expiresAt: string | null; holdExpired: boolean;
 };
 type Link = {
@@ -15,7 +17,7 @@ type Link = {
   status: string; short_url: string; payments?: { payment_id: string }[] | null;
 };
 type Payment = { id: string; status: string; amount: number; amount_refunded: number; currency: string };
-const fields = 'id, customer_id AS "customerId", status, final_total AS "finalTotal", paid_at AS "paidAt", payment_link_id AS "paymentLinkId", refunded_at AS "refundedAt", payment_attempt AS attempt, payment_method AS "paymentMethod", payment_expires_at AS "expiresAt", COALESCE(payment_expires_at <= NOW(), FALSE) AS "holdExpired"';
+const fields = 'id, customer_id AS "customerId", status, final_total AS "finalTotal", paid_at AS "paidAt", payment_link_id AS "paymentLinkId", refunded_at AS "refundedAt", payment_attempt AS attempt, reserved_inventory AS reserved, payment_method AS "paymentMethod", payment_expires_at AS "expiresAt", COALESCE(payment_expires_at <= NOW(), FALSE) AS "holdExpired"';
 const orderRef = (order: PaymentOrder) => 'BP-' + order.id.replaceAll('-', '') + (order.attempt ? '-' + order.attempt : '');
 const canPay = (order: PaymentOrder) => order.status === 'awaiting_payment' || order.status === 'confirmed' && order.paymentMethod === null;
 const linkPath = (id: string) => '/payment_links/' + encodeURIComponent(id);
@@ -36,17 +38,19 @@ export function checkoutConfig(): CheckoutConfig {
   return { enabled: Boolean(credentials()), shippingFee: fee && /^\d{1,5}$/.test(fee) && Number(fee) <= 10000 ? Number(fee) : 20 };
 }
 
+async function restoreStock(tx: DatabaseExecutor, reserved: StockReservation | null) {
+  if (!reserved?.length) return;
+  await tx.query('SELECT id FROM books WHERE id=ANY($1::text[]) ORDER BY id FOR UPDATE', [reserved.map(item => item.id)]);
+  for (const { id, quantity } of reserved) {
+    await tx.query('UPDATE books SET stock=stock+$2, revision=revision+1, updated_at=NOW() WHERE id=$1 AND stock IS NOT NULL', [id, quantity]);
+  }
+}
+
 async function releaseCheckout(tx: DatabaseExecutor, id: string) {
-  const { rows: [order] } = await tx.query<{ reserved: { id: string; quantity: number }[] | null }>(
+  const { rows: [order] } = await tx.query<{ reserved: StockReservation | null }>(
     `SELECT reserved_inventory AS reserved FROM orders WHERE id=$1 AND status='awaiting_payment' AND paid_at IS NULL FOR UPDATE`, [id]);
   if (!order) return;
-  const reserved = order.reserved ?? [];
-  if (reserved.length) {
-    await tx.query('SELECT id FROM books WHERE id=ANY($1::text[]) ORDER BY id FOR UPDATE', [reserved.map(item => item.id)]);
-    for (const { id, quantity } of reserved) {
-      await tx.query('UPDATE books SET stock=stock+$2, revision=revision+1, updated_at=NOW() WHERE id=$1 AND stock IS NOT NULL', [id, quantity]);
-    }
-  }
+  await restoreStock(tx, order.reserved);
   await tx.query("UPDATE orders SET status='cancelled', reserved_inventory=NULL WHERE id=$1", [id]);
 }
 
@@ -83,7 +87,13 @@ async function recordPaid(tx: DatabaseExecutor, order: PaymentOrder, paymentId: 
 }
 
 async function recordRefund(tx: DatabaseExecutor, order: PaymentOrder, paymentId: string) {
-  await tx.query("UPDATE orders SET status = CASE WHEN status='awaiting_payment' THEN 'confirmed' ELSE status END, refunded_at = NOW(), paid_at = NULL, payment_id = $2 WHERE id = $1", [order.id, paymentId]);
+  const cancel = order.status === 'awaiting_payment' || order.status === 'confirmed';
+  if (cancel) await restoreStock(tx, order.reserved);
+  await tx.query(`
+    UPDATE orders SET status = CASE WHEN $3 THEN 'cancelled' ELSE status END,
+                      reserved_inventory = CASE WHEN $3 THEN NULL ELSE reserved_inventory END,
+                      refunded_at = NOW(), paid_at = NULL, payment_id = $2
+     WHERE id = $1`, [order.id, paymentId, cancel]);
   await notifyOrder(tx, order.customerId, order.id, 'Payment refunded', 'A full refund was recorded for this order.');
 }
 
@@ -228,6 +238,15 @@ export function paymentsRouter(db: StoreDatabase, requireCustomer: (request: Req
       } else {
         const found = await gateway<{ payment_links: Link[] }>('/payment_links?reference_id=' + encodeURIComponent(reference));
         link = found.payment_links?.find(item => item.reference_id === reference);
+        if (!link) {
+          const { rows } = await tx.query(`
+            SELECT 1 FROM orders o CROSS JOIN LATERAL jsonb_array_elements(o.lines) AS line
+            CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(line) || COALESCE(line->'components', '[]'::jsonb)) AS item
+            WHERE o.id = $1 AND item->>'format' = 'eBook'
+              AND NOT EXISTS (SELECT 1 FROM ebook_files e WHERE e.book_id = item->>'id')
+            LIMIT 1`, [id]);
+          if (rows.length) throw new RequestError(409, 'An eBook in this order is not available for download yet.');
+        }
         link ??= await gateway<Link>('/payment_links', {
           amount, currency: 'INR', reference_id: reference, accept_partial: false,
           description: 'Bhagwati Publications order ' + id.slice(0, 8),
